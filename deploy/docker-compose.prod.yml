@@ -1,0 +1,24 @@
+# 服务器专用：deploy.sh 会把它复制为服务器上的 ~/trade-journal/docker-compose.yml
+# 只运行本地构建好的镜像，服务器不编译
+services:
+  journal:
+    image: trade-journal:latest
+    container_name: trade-journal
+    # 只监听服务器本机，通过 SSH 隧道或反向代理访问；
+    # 要直接公网访问改成 "3000:3000"，并务必在 .env 设置 JOURNAL_PASSWORD
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      JOURNAL_DATA_DIR: /data
+      NODE_OPTIONS: --max-old-space-size=384   # 1G 小机限制 Node 堆内存
+    mem_limit: 640m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

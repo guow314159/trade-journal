@@ -1,0 +1,2 @@
+# 防止 Windows 上 git 把 shell 脚本转成 CRLF 导致 bash 报错
+*.sh text eol=lf
